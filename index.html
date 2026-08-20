@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>11학년 2반 학급 웹사이트</title>
+  <style>
+    :root {
+      --primary-color: #6366f1; 
+      --primary-dark: #4f46e5;
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --text-color: #0f172a;
+      --text-light: #64748b;
+      --accent-color: #f43f5e;
+      --border-radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, sans-serif; }
+    body { background-color: var(--bg-color); color: var(--text-color); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* 트렌디한 헤더 배너 */
+    header { 
+      background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%); 
+      color: white; 
+      text-align: center; 
+      padding: 2.5rem 1rem; 
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.15);
+    }
+    header h1 { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 0.3rem; }
+    header p { opacity: 0.9; font-size: 1rem; }
+
+    /* 관리자 바 */
+    .admin-bar { background: #0f172a; color: white; padding: 0.5rem 1rem; text-align: right; font-size: 0.85rem; display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+    .admin-btn { background: #334155; color: white; border: none; padding: 0.3rem 0.8rem; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+    .admin-btn:hover { background: #475569; }
+
+    /* 레이아웃 & 페이지 전환 */
+    .container { max-width: 1000px; margin: 2rem auto; padding: 0 1rem; flex: 1; width: 100%; }
+    .page { display: none; animation: fadeIn 0.3s ease-out; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* 버튼 */
+    .back-btn { display: inline-flex; align-items: center; background: #ffffff; color: var(--text-color); border: 1px solid #e2e8f0; padding: 0.5rem 1rem; border-radius: 30px; font-weight: 600; cursor: pointer; margin-bottom: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.02); transition: 0.2s; }
+    .back-btn:hover { border-color: var(--primary-color); color: var(--primary-color); }
+    .add-btn { background: var(--primary-color); color: white; border: none; padding: 0.4rem 0.9rem; border-radius: 20px; font-weight: bold; font-size: 0.85rem; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 4px; }
+    .add-btn:hover { background: var(--primary-dark); }
+    .action-btn { background: var(--primary-color); color: white; border: none; padding: 0.7rem 1.4rem; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; width: 100%; }
+    .action-btn:hover { background: var(--primary-dark); }
+
+    /* 기본 컨텐츠 박스 */
+    .content-box { background: var(--card-bg); border-radius: var(--border-radius); padding: 2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 1rem; border: 1px solid #f1f5f9; }
+    .content-box h2 { font-size: 1.5rem; color: #1e293b; margin-bottom: 1.5rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 0.8rem; display: flex; justify-content: space-between; align-items: center; }
+
+    /* 대시보드 그리드 */
+    .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+    .dash-card { background: var(--card-bg); border-radius: var(--border-radius); padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.03); border: 1px solid #e2e8f0; transition: transform 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; }
+    .dash-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(99, 102, 241, 0.08); border-color: #cbd5e1; }
+    
+    .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.8rem; border-bottom: 1px solid #f1f5f9; }
+    .dash-header h3 { font-size: 1.1rem; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+    .dash-more { font-size: 0.85rem; color: var(--primary-color); font-weight: 600; cursor: pointer; background: #eef2ff; padding: 0.3rem 0.8rem; border-radius: 20px; border: none; }
+    .dash-more:hover { background: #e0e7ff; }
+    
+    .dash-content { flex: 1; font-size: 0.95rem; color: var(--text-light); }
+    .dash-list { list-style: none; }
+    .dash-list li { padding: 0.6rem 0; border-bottom: 1px dashed #f1f5f9; display: flex; justify-content: space-between; align-items: center; }
+    .dash-list li:last-child { border-bottom: none; }
+    .empty-msg { color: #94a3b8; font-size: 0.9rem; text-align: center; padding: 1.5rem 0; }
+
+    /* 태그 & 배지 */
+    .subject-badge { background: #e0e7ff; color: var(--primary-dark); padding: 0.15rem 0.5rem; border-radius: 6px; font-weight: 700; font-size: 0.75rem; margin-right: 0.5rem; }
+    .pin-badge { background: var(--accent-color); color: white; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.75rem; margin-right: 0.5rem; font-weight: bold; }
+
+    /* 선택과목 카드 레이아웃 */
+    .subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+    .subject-card { text-align: left; padding: 1.2rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; cursor: pointer; transition: 0.2s; }
+    .subject-card:hover { background: #eef2ff; border-color: var(--primary-color); }
+    .subject-card h4 { font-size: 1.05rem; color: #1e293b; margin-bottom: 0.4rem; display: flex; justify-content: space-between; }
+    .subject-card p { font-size: 0.85rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* 게시글 스타일 */
+    .post-item { background: #fff; border: 1px solid #e2e8f0; padding: 1.2rem; border-radius: 12px; margin-bottom: 1rem; }
+    .post-item.pinned { border: 2px solid var(--primary-color); background: #faf5ff; }
+    .post-header { display: flex; justify-content: space-between; font-size: 0.85rem; color: #64748b; margin-bottom: 0.5rem; }
+    .post-title { font-size: 1.1rem; font-weight: 700; color: #0f172a; margin-bottom: 0.4rem; }
+    .post-desc { color: #334155; white-space: pre-wrap; font-size: 0.95rem; }
+
+    .admin-controls { margin-top: 0.8rem; display: none; gap: 8px; justify-content: flex-end; }
+    .admin-mode .admin-controls { display: flex; }
+    .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.8rem; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; }
+    .btn-pin { background: #f59e0b; color: white; }
+    .btn-del { background: #ef4444; color: white; }
+
+    /* 급식 & 생일 UI */
+    .tab-menu { display: flex; gap: 10px; margin-bottom: 1.5rem; }
+    .tab-btn { flex: 1; padding: 0.8rem; background: #f1f5f9; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; color: #64748b; transition: 0.2s; }
+    .tab-btn.active { background: var(--primary-color); color: white; }
+    .meal-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; text-align: center; font-size: 1.05rem; line-height: 1.8; }
+    .highlight-text { color: var(--primary-dark); font-weight: 800; font-size: 1.1rem; margin-bottom: 0.5rem; display: block; }
+
+    .birthday-badge { background-color: #fff; border: 1px solid #e2e8f0; border-left: 5px solid var(--accent-color); padding: 1rem; margin-bottom: 0.5rem; border-radius: 8px; }
+
+    /* 모달 (팝업 글쓰기 창) */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px); z-index: 1000; justify-content: center; align-items: center; }
+    .modal-overlay.active { display: flex; }
+    .modal-content { background: white; padding: 2rem; border-radius: var(--border-radius); width: 90%; max-width: 500px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); position: relative; animation: modalUp 0.2s ease-out; }
+    @keyframes modalUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-header { font-size: 1.3rem; font-weight: bold; margin-bottom: 1.2rem; color: #0f172a; display: flex; justify-content: space-between; align-items: center; }
+    .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #94a3b8; }
+    .modal-body input, .modal-body textarea { width: 100%; padding: 0.75rem; margin-bottom: 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
+    .modal-body textarea { resize: vertical; height: 100px; }
+
+    footer { text-align: center; padding: 2rem; color: #94a3b8; font-size: 0.9rem; margin-top: auto; }
+  </style>
+</head>
+<body class="user-mode">
+
+  <!-- 관리자 로그인바 -->
+  <div class="admin-bar">
+    <span id="admin-status">현재 모드: 👩‍🎓 학생 모드</span>
+    <button class="admin-btn" onclick="toggleAdmin()">선생님(관리자) 접속</button>
+  </div>
+
+  <header>
+    <h1>11학년 2반</h1>
+    <p>우리 반의 모든 중요한 소식을 한눈에 확인하세요</p>
+  </header>
+
+  <div class="container">
+
+    <!-- [1. 메인 대시보드 (홈)] -->
+    <div id="home" class="page active">
+      <div class="dashboard-grid">
+        
+        <!-- 대시보드: 학급 일정 -->
+        <div class="dash-card">
+          <div class="dash-header">
+            <h3>📅 주요 학급 일정</h3>
+            <div>
+              <button class="add-btn" onclick="openModal('schedule')">+ 작성</button>
+              <button class="dash-more" onclick="navigateTo('schedule')">전체보기</button>
+            </div>
+          </div>
+          <div class="dash-content" id="dash-schedule-preview"></div>
+        </div>
+
+        <!-- 대시보드: 오늘의 급식 -->
+        <div class="dash-card">
+          <div class="dash-header">
+            <h3>🍱 오늘의 급식</h3>
+            <button class="dash-more" onclick="navigateTo('meal')">내일/월간</button>
+          </div>
+          <div class="dash-content" style="text-align: center; padding-top: 0.5rem;">
+            <span class="highlight-text">[오늘 점심]</span>
+            발아현미밥 · 돈육김치찌개<br>수제치즈돈까스 · 마카로니콘샐러드<br>깍두기 · 멜론
+          </div>
+        </div>
+
+        <!-- 대시보드: 선택과목 바로가기 -->
+        <div class="dash-card">
+          <div class="dash-header">
+            <h3>📚 선택과목 안내</h3>
+            <button class="dash-more" onclick="navigateTo('subjects')">과목 전체</button>
+          </div>
+          <div class="dash-content">
+            <ul class="dash-list">
+              <li style="cursor:pointer;" onclick="navigateTo('subject-chem')"><span><span class="subject-badge">화학 I</span> 공지 바로가기</span> <span>›</span></li>
+              <li style="cursor:pointer;" onclick="navigateTo('subject-soc')"><span><span class="subject-badge">사회·문화</span> 공지 바로가기</span> <span>›</span></li>
+              <li style="cursor:pointer;" onclick="navigateTo('subject-jp')"><span><span class="subject-badge">일본어 I</span> 공지 바로가기</span> <span>›</span></li>
+              <li style="cursor:pointer;" onclick="navigateTo('subject-code')"><span><span class="subject-badge">프로그래밍</span> 공지 바로가기</span> <span>›</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 대시보드: 이달의 생일 -->
+        <div class="dash-card">
+          <div class="dash-header">
+            <h3>🎂 이번 달 생일 (8월)</h3>
+            <button class="dash-more" onclick="navigateTo('birthday')">전체보기</button>
+          </div>
+          <div class="dash-content">
+            <ul class="dash-list">
+              <li><span><strong>8월 12일</strong></span> <span>김철수 🎉</span></li>
+              <li><span><strong>8월 25일</strong></span> <span>이영희 🎉</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 서브 메뉴 바로가기 링크들 -->
+        <div class="dash-card" style="background: #f8fafc; border: 2px dashed #cbd5e1; align-items: center; justify-content: center; text-align: center; cursor: pointer;" onclick="navigateTo('gallery')">
+          <h3 style="color: #475569; font-size: 1.1rem;">📸 학급 사진첩 (활동 기록)</h3>
+        </div>
+        <div class="dash-card" style="background: #f8fafc; border: 2px dashed #cbd5e1; align-items: center; justify-content: center; text-align: center; cursor: pointer;" onclick="navigateTo('board')">
+          <h3 style="color: #475569; font-size: 1.1rem;">📮 익명 건의함 글쓰기</h3>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- [2. 학급 일정 페이지] -->
+    <div id="schedule" class="page">
+      <button class="back-btn" onclick="navigateTo('home')">← 대시보드로 돌아가기</button>
+      <div class="content-box">
+        <h2>
+          <span>📅 학급 일정</span>
+          <button class="add-btn" style="padding:0.5rem 1rem; font-size:0.9rem;" onclick="openModal('schedule')">+ 일정 등록</button>
+        </h2>
+        <div id="schedule-list"></div>
+      </div>
+    </div>
+
+    <!-- [3. 선택과목 메인 페이지] -->
+    <div id="subjects" class="page">
+      <button class="back-btn" onclick="navigateTo('home')">← 대시보드로 돌아가기</button>
+      <div class="content-box">
+        <h2>📚 선택과목 안내</h2>
+        <div class="subject-grid">
+          <div class="subject-card" onclick="navigateTo('subject-chem')">
+            <h4>🧪 화학 I <span>›</span></h4>
+            <p id="sub-preview-chem">최신 공지를 불러오는 중...</p>
+          </div>
+          <div class="subject-card" onclick="navigateTo('subject-soc')">
+            <h4>🌍 사회·문화 <span>›</span></h4>
+            <p id="sub-preview-soc">최신 공지를 불러오는 중...</p>
+          </div>
+          <div class="subject-card" onclick="navigateTo('subject-jp')">
+            <h4>🏮 일본어 I <span>›</span></h4>
+            <p id="sub-preview-jp">최신 공지를 불러오는 중...</p>
+          </div>
+          <div class="subject-card" onclick="navigateTo('subject-code')">
+            <h4>💻 프로그래밍 <span>›</span></h4>
+            <p id="sub-preview-code">최신 공지를 불러오는 중...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 과목별 서브 페이지들 -->
+    <div id="subject-chem" class="page">
+      <button class="back-btn" onclick="navigateTo('subjects')">← 과목 목록으로</button>
+      <div class="content-box">
+        <h2>
+          <span>🧪 화학 I 공지사항</span>
+          <button class="add-btn" style="padding:0.5rem 1rem; font-size:0.9rem;" onclick="openModal('subject', 'chem')">+ 공지 등록</button>
+        </h2>
+        <div id="chem-list"></div>
+      </div>
+    </div>
+    <div id="subject-soc" class="page">
+      <button class="back-btn" onclick="navigateTo('subjects')">← 과목 목록으로</button>
+      <div class="content-box">
+        <h2>
+          <span>🌍 사회·문화 공지사항</span>
+          <button class="add-btn" style="padding:0.5rem 1rem; font-size:0.9rem;" onclick="openModal('subject', 'soc')">+ 공지 등록</button>
+        </h2>
+        <div id="soc-list"></div>
+      </div>
+    </div>
+    <div id="subject-jp" class="page">
+      <button class="back-btn" onclick="navigateTo('subjects')">← 과목 목록으로</button>
+      <div class="content-box">
+        <h2>
+          <span>🏮 일본어 I 공지사항</span>
+          <button class="add-btn" style="padding:0.5rem 1rem; font-size:0.9rem;" onclick="openModal('subject', 'jp')">+ 공지 등록</button>
+        </h2>
+        <div id="jp-list"></div>
+      </div>
+    </div>
+    <div id="subject-code" class="page">
+      <button class="back-btn" onclick="navigateTo('subjects')">← 과목 목록으로</button>
+      <div class="content-box">
+        <h2>
+          <span>💻 프로그래밍 공지사항</span>
+          <button class="add-btn" style="padding:0.5rem 1rem; font-size:0.9rem;" onclick="openModal('subject', 'code')">+ 공지 등록</button>
+        </h2>
+        <div id="code-list"></div>
+      </div>
+    </div>
+
+    <!-- [4. 급식 페이지] -->
+    <div id="meal" class="page">
+      <button class="back-btn" onclick="navigateTo('home')">← 대시보드로 돌아가기</button>
+      <div class="content-box">
+        <h2>🍱 우리 학교 급식실</h2>
+        <div class="tab-menu">
+          <button class="tab-btn active" id="tab-today" onclick="switchMealTab('today')">오늘 식단</button>
+          <button class="tab-btn" id="tab-tomorrow" onclick="switchMealTab('tomorrow')">내일 식단</button>
+        </div>
+        <div id="meal-today-content" class="meal-card">
+          <span class="highlight-text">[오늘 점심]</span>
+          발아현미밥 · 돈육김치찌개 · 수제치즈돈까스 · 마카로니콘샐러드 · 깍두기 · 멜론
+        </div>
+        <div id="meal-tomorrow-content" class="meal-card" style="display:none;">
+          <span class="highlight-text">[내일 점심]</span>
+          클로렐라쌀밥 · 쇠고기미역국 · 안동찜닭 · 해물파전 · 배추김치 · 샤인머스캣
+        </div>
+      </div>
+    </div>
+
+    <!-- [5. 생일 페이지] -->
+    <div id="birthday" class="page">
+      <button class="back-btn" onclick="navigateTo('home')">← 대시보드로 돌아가기</button>
+      <div class="content-box">
+        <h2>🎂 생일 축하판</h2>
+        <div style="margin-bottom: 1.5rem;">
+          <h3 style="font-size:1.1rem; margin-bottom:0.8rem; color:#334155;">🎉 이번 달 생일 (8월)</h3>
+          <div class="birthday-badge"><strong>8월 12일</strong> : 김철수</div>
+          <div class="birthday-badge"><strong>8월 25일</strong> : 이영희</div>
+        </div>
+        <div>
+          <h3 style="font-size:1.1rem; margin-bottom:0.8rem; color:#334155;">🎁 다음 달 생일 (9월)</h3>
+          <div class="birthday-badge"><strong>9월 04일</strong> : 박민수</div>
+          <div class="birthday-badge"><strong>9월 19일</strong> : 최수진</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- [6. 활동 기록] -->
+    <div id="gallery" class="page">
+      <button class="back-btn" onclick="navigateTo('home')">← 대시보드로 돌아가기</button>
+      <div class="content-box">
+        <h2>
+          <span>📸 학급 사진첩 (활동 기록)</span>
+          <button class="add-btn" style="padding:0.5rem 1rem; font-size:0.9rem;" onclick="openModal('gallery')">+ 사진 등록</button>
+        </h2>
+        <div id="gallery-list"></div>
+      </div>
+    </div>
+
+    <!-- [7. 건의함] -->
+    <div id="board" class="page">
+      <button class="back-btn" onclick="navigateTo('home')">← 대시보드로 돌아가기</button>
+      <div class="content-box">
+        <h2>
+          <span>📮 익명 건의함</span>
+          <button class="add-btn" style="padding:0.5rem 1rem; font-size:0.9rem;" onclick="openModal('board')">+ 건의하기</button>
+        </h2>
+        <div id="board-list"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- [작성용 팝업 모달] -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span id="modal-title">글쓰기</span>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body">
+        <!-- JS로 입력 양식이 동적 삽입됩니다 -->
+      </div>
+    </div>
+  </div>
+
+  <footer><p>&copy; 2026 11학년 2반. All rights reserved.</p></footer>
+
+  <script>
+    let isAdmin = false;
+    let currentSubjectTarget = '';
+
+    const getData = (key) => JSON.parse(localStorage.getItem(key)) || [];
+    const setData = (key, data) => localStorage.setItem(key, JSON.stringify(data));
+
+    // 관리자 토글
+    function toggleAdmin() {
+      if (!isAdmin) {
+        const pw = prompt("선생님 관리자 비밀번호 입력 (기본: 1234)");
+        if (pw === "1234") {
+          isAdmin = true;
+          document.body.classList.add('admin-mode');
+          document.getElementById('admin-status').innerText = "현재 모드: 👨‍🏫 선생님 (삭제/고정 가능)";
+          alert("선생님 계정으로 접속되었습니다.");
+        } else {
+          alert("비밀번호가 틀렸습니다.");
+        }
+      } else {
+        isAdmin = false;
+        document.body.classList.remove('admin-mode');
+        document.getElementById('admin-status').innerText = "현재 모드: 👩‍🎓 학생 모드";
+        alert("학생 모드로 전환되었습니다.");
+      }
+      renderAll();
+    }
+
+    // 페이지 이동
+    function navigateTo(pageId, pushState = true) {
+      document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+      const target = document.getElementById(pageId);
+      if (target) target.classList.add('active');
+      window.scrollTo(0, 0);
+      if (pushState) history.pushState({ page: pageId }, '', '#' + pageId);
+    }
+    window.onpopstate = (e) => navigateTo(e.state?.page || 'home', false);
+
+    // 급식 탭
+    function switchMealTab(tab) {
+      document.getElementById('tab-today').classList.toggle('active', tab === 'today');
+      document.getElementById('tab-tomorrow').classList.toggle('active', tab === 'tomorrow');
+      document.getElementById('meal-today-content').style.display = tab === 'today' ? 'block' : 'none';
+      document.getElementById('meal-tomorrow-content').style.display = tab === 'tomorrow' ? 'block' : 'none';
+    }
+
+    // 모달(팝업) 열기/닫기
+    function openModal(type, subType = '') {
+      const modal = document.getElementById('modal');
+      const title = document.getElementById('modal-title');
+      const body = document.getElementById('modal-body');
+      currentSubjectTarget = subType;
+
+      if (type === 'schedule') {
+        title.innerText = '📅 학급 일정 추가';
+        body.innerHTML = `
+          <input type="text" id="m-subject" placeholder="과목/구분 (예: 수학, 화학I, 행사)">
+          <input type="text" id="m-title" placeholder="일정 제목 (예: 수행평가 제출)">
+          <input type="date" id="m-date">
+          <input type="text" id="m-author" placeholder="작성자 이름">
+          <button class="action-btn" onclick="saveSchedule()">등록하기</button>
+        `;
+      } else if (type === 'subject') {
+        title.innerText = '📚 과목 공지사항 작성';
+        body.innerHTML = `
+          <input type="text" id="m-title" placeholder="공지 제목">
+          <textarea id="m-content" placeholder="상세 내용을 입력하세요"></textarea>
+          <input type="text" id="m-author" placeholder="작성자 이름">
+          <button class="action-btn" onclick="saveSubjectPost('${subType}')">등록하기</button>
+        `;
+      } else if (type === 'gallery') {
+        title.innerText = '📸 활동 사진/기록 추가';
+        body.innerHTML = `
+          <input type="text" id="m-title" placeholder="활동 제목">
+          <textarea id="m-content" placeholder="설명 및 내용 입력"></textarea>
+          <button class="action-btn" onclick="saveGalleryPost()">등록하기</button>
+        `;
+      } else if (type === 'board') {
+        title.innerText = '📮 건의함 글쓰기';
+        body.innerHTML = `
+          <input type="text" id="m-title" placeholder="건의 제목">
+          <textarea id="m-content" placeholder="건의 내용"></textarea>
+          <input type="text" id="m-author" placeholder="작성자 이름 (미입력 시 익명)">
+          <button class="action-btn" onclick="saveBoardPost()">제출하기</button>
+        `;
+      }
+      modal.classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('active');
+    }
+
+    // 데이터 저장
+    function saveSchedule() {
+      const subject = document.getElementById('m-subject').value || '공통';
+      const title = document.getElementById('m-title').value;
+      const date = document.getElementById('m-date').value;
+      const author = document.getElementById('m-author').value || '익명';
+      if (!title || !date) return alert('내용과 날짜를 입력해 주세요.');
+
+      const list = getData('schedules');
+      list.push({ id: Date.now(), subject, title, date, author, pinned: false });
+      setData('schedules', list);
+      closeModal();
+      renderSchedules();
+    }
+
+    function saveSubjectPost(sub) {
+      const title = document.getElementById('m-title').value;
+      const content = document.getElementById('m-content').value;
+      const author = document.getElementById('m-author').value || '익명';
+      if (!title) return alert('제목을 입력해 주세요.');
+
+      const list = getData(`subject_${sub}`);
+      list.push({ id: Date.now(), title, content, author, date: new Date().toLocaleDateString(), pinned: false });
+      setData(`subject_${sub}`, list);
+      closeModal();
+      renderSubject(sub);
+    }
+
+    function saveGalleryPost() {
+      const title = document.getElementById('m-title').value;
+      const desc = document.getElementById('m-content').value;
+      if (!title) return alert('제목을 입력해 주세요.');
+
+      const list = getData('gallery');
+      list.push({ id: Date.now(), title, desc, date: new Date().toLocaleDateString(), pinned: false });
+      setData('gallery', list);
+      closeModal();
+      renderGallery();
+    }
+
+    function saveBoardPost() {
+      const title = document.getElementById('m-title').value;
+      const content = document.getElementById('m-content').value;
+      const author = document.getElementById('m-author').value || '익명';
+      if (!title || !content) return alert('제목과 내용을 입력해 주세요.');
+
+      const list = getData('board');
+      list.push({ id: Date.now(), title, content, author, date: new Date().toLocaleDateString(), pinned: false });
+      setData('board', list);
+      closeModal();
+      renderBoard();
+    }
+
+    // 삭제 & 고정
+    function deleteItem(key, id) {
+      if (!confirm('정말 삭제하시겠습니까?')) return;
+      setData(key, getData(key).filter(item => item.id !== id));
+      renderAll();
+    }
+    function togglePin(key, id) {
+      setData(key, getData(key).map(item => item.id === id ? { ...item, pinned: !item.pinned } : item));
+      renderAll();
+    }
+
+    // 렌더링
+    function renderSchedules() {
+      let list = getData('schedules').sort((a, b) => b.pinned - a.pinned || b.id - a.id);
+      
+      const container = document.getElementById('schedule-list');
+      if (list.length === 0) {
+        container.innerHTML = '<div class="empty-msg">등록된 학급 일정이 없습니다.</div>';
+      } else {
+        container.innerHTML = list.map(item => `
+          <div class="post-item ${item.pinned ? 'pinned' : ''}">
+            <div class="post-header">
+              <span>${item.pinned ? '<span class="pin-badge">📌 고정</span>' : ''} <span class="subject-badge">${item.subject}</span> ${item.author}</span>
+              <span style="font-weight:bold; color:var(--primary-dark)">📅 ${item.date}</span>
+            </div>
+            <div class="post-title">${item.title}</div>
+            <div class="admin-controls">
+              <button class="btn-sm btn-pin" onclick="togglePin('schedules', ${item.id})">${item.pinned ? '해제' : '상단고정'}</button>
+              <button class="btn-sm btn-del" onclick="deleteItem('schedules', ${item.id})">삭제</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 대시보드 미리보기
+      const dashContainer = document.getElementById('dash-schedule-preview');
+      if (list.length === 0) {
+        dashContainer.innerHTML = '<div class="empty-msg">등록된 일정이 없습니다.</div>';
+      } else {
+        dashContainer.innerHTML = '<ul class="dash-list">' + list.slice(0, 3).map(item => `
+          <li>
+            <span><span class="subject-badge">${item.subject}</span> <strong>${item.title}</strong></span>
+            <span style="color:#64748b; font-size:0.85rem;">${item.date}</span>
+          </li>
+        `).join('') + '</ul>';
+      }
+    }
+
+    function renderSubject(sub) {
+      let list = getData(`subject_${sub}`).sort((a, b) => b.pinned - a.pinned || b.id - a.id);
+      const container = document.getElementById(`${sub}-list`);
+      
+      if (list.length === 0) {
+        container.innerHTML = '<div class="empty-msg">등록된 공지사항이 없습니다.</div>';
+      } else {
+        container.innerHTML = list.map(item => `
+          <div class="post-item ${item.pinned ? 'pinned' : ''}">
+            <div class="post-header">
+              <span>${item.pinned ? '<span class="pin-badge">📌 필독</span>' : ''} 작성자: ${item.author}</span>
+              <span>${item.date}</span>
+            </div>
+            <div class="post-title">${item.title}</div>
+            <div class="post-desc">${item.content}</div>
+            <div class="admin-controls">
+              <button class="btn-sm btn-pin" onclick="togglePin('subject_${sub}', ${item.id})">${item.pinned ? '해제' : '상단고정'}</button>
+              <button class="btn-sm btn-del" onclick="deleteItem('subject_${sub}', ${item.id})">삭제</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 과목 안내 페이지 미리보기 업데이트
+      const previewEl = document.getElementById(`sub-preview-${sub}`);
+      if (previewEl) {
+        previewEl.innerText = list.length > 0 ? `최신공지: ${list[0].title}` : '등록된 공지사항이 없습니다.';
+      }
+    }
+
+    function renderBoard() {
+      let list = getData('board').sort((a, b) => b.pinned - a.pinned || b.id - a.id);
+      const container = document.getElementById('board-list');
+      if (list.length === 0) {
+        container.innerHTML = '<div class="empty-msg">등록된 건의사항이 없습니다.</div>';
+      } else {
+        container.innerHTML = list.map(item => `
+          <div class="post-item ${item.pinned ? 'pinned' : ''}">
+            <div class="post-header"><span>작성자: ${item.author}</span><span>${item.date}</span></div>
+            <div class="post-title">${item.title}</div>
+            <div class="post-desc">${item.content}</div>
+            <div class="admin-controls">
+              <button class="btn-sm btn-del" onclick="deleteItem('board', ${item.id})">삭제</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderGallery() {
+      let list = getData('gallery').sort((a, b) => b.pinned - a.pinned || b.id - a.id);
+      const container = document.getElementById('gallery-list');
+      if (list.length === 0) {
+        container.innerHTML = '<div class="empty-msg">등록된 사진/기록이 없습니다.</div>';
+      } else {
+        container.innerHTML = list.map(item => `
+          <div class="post-item ${item.pinned ? 'pinned' : ''}">
+            <div class="post-header"><span>${item.date}</span></div>
+            <div class="post-title" style="color:var(--primary-dark)">${item.title}</div>
+            <div class="post-desc">${item.desc}</div>
+            <div class="admin-controls">
+              <button class="btn-sm btn-del" onclick="deleteItem('gallery', ${item.id})">삭제</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderAll() {
+      renderSchedules();
+      renderBoard();
+      renderGallery();
+      ['chem', 'soc', 'jp', 'code'].forEach(renderSubject);
+    }
+
+    window.onload = function() {
+      renderAll();
+      const hash = location.hash.replace('#', '');
+      if (hash) navigateTo(hash, false);
+    };
+  </script>
+</body>
+</html>
